@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b18">
+  <meta name="description" content="PHANTOM — a local-first paranormal investigation suite.">
+  <title>PHANTOM // Investigation Suite</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090b18;--panel:#11162a;--line:#252d49;--cyan:#62eaff;--purple:#a78bfa;--muted:#8993b2;--pink:#ff69c8}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#22214a 0%,var(--bg) 55%);color:#edf2ff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(900px,100%);margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #5c5b9b;border-radius:13px;display:grid;place-items:center;color:var(--cyan);font-size:22px;box-shadow:0 0 24px #62eaff22}
+    h1{font-size:20px;letter-spacing:.22em;margin:0}.sub{font-size:10px;letter-spacing:.2em;color:var(--muted)}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:11px}
+    .hero{margin:22px 0 18px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.22em}.hero h2{font-size:clamp(26px,6vw,42px);line-height:1.1;margin:8px 0}.hero p{color:var(--muted);max-width:600px;margin:0}
+    .panel{background:linear-gradient(145deg,#151b32dd,#0e1224ee);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 12px 40px #0003}
+    .panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.panel h3{margin:0;font-size:13px;letter-spacing:.12em}.live{color:var(--muted);font-size:11px}.dot{display:inline-block;width:7px;height:7px;background:#69718d;border-radius:50%;margin-right:6px}.dot.on{background:#62eaff;box-shadow:0 0 10px #62eaff}
+    .readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.readout{background:#090e1d;border:1px solid #202943;border-radius:12px;padding:12px}.readout small{display:block;color:var(--muted);font-size:9px;letter-spacing:.14em}.readout strong{font-size:clamp(18px,4vw,25px);font-variant-numeric:tabular-nums}.unit{font-size:11px;color:var(--muted)}
+    canvas{width:100%;height:180px;display:block;background:#090e1b;border:1px solid #202943;border-radius:12px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}button{border:1px solid #3c5270;background:#15243a;color:#eafaff;padding:11px 17px;border-radius:11px;font:600 13px system-ui;cursor:pointer}button.primary{background:linear-gradient(100deg,#15566a,#38316c);border-color:#4e9eaf}button:disabled{opacity:.4;cursor:not-allowed}
+    .note{font-size:11px;color:var(--muted);margin:12px 0 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.tile{border:1px solid var(--line);background:#10162a;border-radius:14px;padding:14px}.tile b{display:block;font-size:12px}.tile span{color:var(--muted);font-size:11px}
+    footer{color:#68728e;font-size:10px;text-align:center;margin-top:26px;letter-spacing:.08em}
+    @media(min-width:650px){main{padding-top:34px}.grid{grid-template-columns:repeat(3,1fr)}.panel{padding:22px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="brand"><div class="mark">◈</div><div><h1>PHANTOM</h1><div class="sub">PARANORMAL INVESTIGATION SUITE</div></div></div><div class="pill">LOCAL-FIRST · v0.1</div></header>
+  <section class="hero"><div class="eyebrow">FIELD INSTRUMENTS / 001</div><h2>Observe the signal.<br>Question the noise.</h2><p>An experimental investigation toolkit. Capture measurements, preserve context, and test explanations without jumping to conclusions.</p></section>
+  <section class="panel">
+    <div class="panelhead"><h3>01 / FREQUENCY ANALYSER</h3><div class="live"><i class="dot" id="dot"></i><span id="status">STANDBY</span></div></div>
+    <div class="readouts">
+      <div class="readout"><small>DOMINANT FREQUENCY</small><strong id="freq">—</strong> <span class="unit">Hz</span></div>
+      <div class="readout"><small>INPUT LEVEL</small><strong id="level">—</strong> <span class="unit">dBFS</span></div>
+      <div class="readout"><small>SAMPLE RATE</small><strong id="rate">—</strong> <span class="unit">Hz</span></div>
+    </div>
+    <canvas id="spectrum" width="900" height="260" aria-label="Live audio frequency spectrum"></canvas>
+    <div class="controls"><button class="primary" id="start">Enable microphone</button><button id="stop" disabled>Stop analyser</button></div>
+    <p class="note" id="hint">Microphone access is requested only when you press Enable. Audio is analysed in real time and is not recorded or uploaded.</p>
+  </section>
+  <section class="panel"><div class="panelhead"><h3>02 / INSTRUMENT DECK</h3><span class="live">ROADMAP</span></div><div class="grid">
+    <div class="tile"><b>◉ EVP Recorder</b><span>Local audio capture · planned</span></div><div class="tile"><b>▥ Spectrogram</b><span>Time-frequency analysis · planned</span></div><div class="tile"><b>⌁ Sensor Lab</b><span>Motion & compass · planned</span></div><div class="tile"><b>◌ Investigation Log</b><span>Sessions & observations · planned</span></div><div class="tile"><b>⌕ Signal Review</b><span>Filters & playback · planned</span></div><div class="tile"><b>◇ Camera Tools</b><span>Low-light experiments · planned</span></div>
+  </div></section>
+  <footer>PHANTOM IS AN EXPERIMENTAL MEASUREMENT TOOL · RESULTS REQUIRE INDEPENDENT VERIFICATION</footer>
+</main>
+<script>
+(() => {
+ const $=id=>document.getElementById(id), canvas=$('spectrum'),ctx=canvas.getContext('2d');
+ let audio=null,stream=null,analyser=null,source=null,raf=0;
+ function status(text,on=false){$('status').textContent=text;$('dot').classList.toggle('on',on)}
+ function draw(){
+   if(!analyser)return; const n=analyser.frequencyBinCount,data=new Uint8Array(n);analyser.getByteFrequencyData(data);
+   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#090e1b';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.strokeStyle='#202943';ctx.lineWidth=1;for(let y=1;y<4;y++){ctx.beginPath();ctx.moveTo(0,y*canvas.height/4);ctx.lineTo(canvas.width,y*canvas.height/4);ctx.stroke()}
+   const step=Math.max(1,Math.floor(n/180)),bar=canvas.width/(n/step);
+   let peak=0,peakIndex=0;for(let i=1;i<n;i++){if(data[i]>peak){peak=data[i];peakIndex=i}}
+   for(let i=0,x=0;i<n;i+=step,x++){const v=Math.max(1,data[i]/255*canvas.height*.92);ctx.fillStyle=i===peakIndex?'#ff69c8':'#62dff0';ctx.fillRect(x*bar,canvas.height-v,Math.max(1,bar-1),v)}
+   const hz=peakIndex*audio.sampleRate/analyser.fftSize;$('freq').textContent=peak>3?Math.round(hz):'—';
+   const waveform=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(waveform);let sum=0;for(const v of waveform)sum+=v*v;const rms=Math.sqrt(sum/waveform.length);$('level').textContent=rms>0?(20*Math.log10(rms)).toFixed(1):'−∞';
+   raf=requestAnimationFrame(draw);
+ }
+ async function start(){
+   $('start').disabled=true;$('hint').textContent='Waiting for microphone permission…';
+   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+     audio=new (window.AudioContext||window.webkitAudioContext)();await audio.resume();analyser=audio.createAnalyser();analyser.fftSize=4096;analyser.smoothingTimeConstant=.72;
+     source=audio.createMediaStreamSource(stream);source.connect(analyser);$('rate').textContent=audio.sampleRate.toLocaleString();$('stop').disabled=false;status('ANALYSING',true);$('hint').textContent='Live analysis only. Device microphones and operating-system processing limit the measurable frequency range.';draw();
+   }catch(e){status('STANDBY');$('start').disabled=false;$('hint').textContent=e.name==='NotAllowedError'?'Microphone permission was denied. Allow microphone access in your browser settings and try again.':'Microphone unavailable: '+e.message}
+ }
+ function stop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(audio)audio.close();stream=audio=analyser=source=null;$('start').disabled=false;$('stop').disabled=true;$('freq').textContent=$('level').textContent=$('rate').textContent='—';ctx.clearRect(0,0,canvas.width,canvas.height);status('STANDBY')}
+ $('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
+ if(!navigator.mediaDevices?.getUserMedia){$('start').disabled=true;$('hint').textContent='Microphone access requires a supported browser and a secure HTTPS connection.'}
+})();
+</script>
+</body>
+</html>
