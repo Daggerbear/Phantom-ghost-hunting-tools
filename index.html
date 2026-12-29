@@ -22,12 +22,15 @@
     .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}button{border:1px solid #3c5270;background:#15243a;color:#eafaff;padding:11px 17px;border-radius:11px;font:600 13px system-ui;cursor:pointer}button.primary{background:linear-gradient(100deg,#15566a,#38316c);border-color:#4e9eaf}button:disabled{opacity:.4;cursor:not-allowed}
     .note{font-size:11px;color:var(--muted);margin:12px 0 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.tile{border:1px solid var(--line);background:#10162a;border-radius:14px;padding:14px}.tile b{display:block;font-size:12px}.tile span{color:var(--muted);font-size:11px}
     footer{color:#68728e;font-size:10px;text-align:center;margin-top:26px;letter-spacing:.08em}
+
+    .modulegrid{display:grid;grid-template-columns:1fr;gap:12px}.modulebox{background:#090e1d;border:1px solid #202943;border-radius:13px;padding:13px;margin-top:13px}.modulebox label{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;margin:8px 0 4px}.modulebox input,.modulebox select,.modulebox textarea{width:100%;background:#0c1325;color:#edf2ff;border:1px solid #34405f;border-radius:9px;padding:10px;font:13px system-ui}.modulebox textarea{min-height:76px;resize:vertical}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.metric{background:#0c1325;border:1px solid #202943;border-radius:10px;padding:10px}.metric small{display:block;color:var(--muted);font-size:9px}.metric strong{font-size:18px;font-variant-numeric:tabular-nums}.record{border-top:1px solid #202943;padding:10px 0}.record:first-child{border-top:0}.record audio{width:100%;height:34px;margin-top:7px}.record small{color:var(--muted)}.rowtools{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.rowtools button{padding:7px 10px;font-size:11px}.statusline{font-size:11px;color:var(--cyan);min-height:18px;margin-top:8px}
+    @media(min-width:650px){.modulegrid{grid-template-columns:1fr 1fr}}
     @media(min-width:650px){main{padding-top:34px}.grid{grid-template-columns:repeat(3,1fr)}.panel{padding:22px}}
   </style>
 </head>
 <body>
 <main>
-  <header class="top"><div class="brand"><div class="mark">◈</div><div><h1>PHANTOM</h1><div class="sub">PARANORMAL INVESTIGATION SUITE</div></div></div><div class="pill">LOCAL-FIRST · v0.1</div></header>
+  <header class="top"><div class="brand"><div class="mark">◈</div><div><h1>PHANTOM</h1><div class="sub">PARANORMAL INVESTIGATION SUITE</div></div></div><div class="pill">LOCAL-FIRST · v0.3</div></header>
   <section class="hero"><div class="eyebrow">FIELD INSTRUMENTS / 001</div><h2>Observe the signal.<br>Question the noise.</h2><p>An experimental investigation toolkit. Capture measurements, preserve context, and test explanations without jumping to conclusions.</p></section>
   <section class="panel">
     <div class="panelhead"><h3>01 / FREQUENCY ANALYSER</h3><div class="live"><i class="dot" id="dot"></i><span id="status">STANDBY</span></div></div>
@@ -41,7 +44,58 @@
     <p class="note" id="hint">Microphone access is requested only when you press Enable. Audio is analysed in real time and is not recorded or uploaded.</p>
   </section>
   <section class="panel"><div class="panelhead"><h3>02 / LIVE SPECTROGRAM</h3><span class="live">TIME →</span></div><canvas class="spectro" id="spectrogram" width="900" height="260" aria-label="Live spectrogram showing frequency energy over time"></canvas><div class="scale"><span>LOW FREQUENCY</span><span>HIGH FREQUENCY</span></div><p class="note">Each vertical slice shows the sound spectrum at that moment. Brighter colours indicate stronger energy. The display scrolls as new measurements arrive; it does not identify a sound source.</p></section>
-  <section class="panel"><div class="panelhead"><h3>03 / INSTRUMENT DECK</h3><span class="live">ROADMAP</span></div><div class="grid">
+
+  <section class="panel">
+    <div class="panelhead"><h3>03 / EVP FIELD RECORDER</h3><span class="live" id="recState">READY</span></div>
+    <p class="note">Record an audio sample with explicit permission. Recordings stay in this browser on this device until you export or delete them.</p>
+    <div class="readouts">
+      <div class="readout"><small>RECORDING TIME</small><strong id="recTime">00:00</strong></div>
+      <div class="readout"><small>SAVED SAMPLES</small><strong id="recCount">0</strong></div>
+      <div class="readout"><small>STORAGE</small><strong id="recStorage">LOCAL</strong></div>
+    </div>
+    <div class="controls"><button class="primary" id="recStart">Start recording</button><button id="recStop" disabled>Stop & save</button></div>
+    <div class="statusline" id="recMsg">Ready. Recording only starts when you press the button.</div>
+    <div class="modulebox"><div class="panelhead"><b>LOCAL RECORDING LIBRARY</b><button id="refreshRecs">Refresh</button></div><div id="recordings"><p class="note">No recordings saved yet.</p></div></div>
+  </section>
+  <section class="panel">
+    <div class="panelhead"><h3>04 / SENSOR LAB</h3><span class="live" id="sensorState">STANDBY</span></div>
+    <p class="note">Reads motion and orientation sensors exposed by your phone/browser. Sensor availability and compass accuracy vary by device. This is not an EMF detector.</p>
+    <div class="metrics">
+      <div class="metric"><small>ACCELERATION X</small><strong id="accX">—</strong><span class="unit">m/s²</span></div>
+      <div class="metric"><small>ACCELERATION Y</small><strong id="accY">—</strong><span class="unit">m/s²</span></div>
+      <div class="metric"><small>ACCELERATION Z</small><strong id="accZ">—</strong><span class="unit">m/s²</span></div>
+      <div class="metric"><small>ROTATION RATE</small><strong id="rotation">—</strong><span class="unit">°/s</span></div>
+      <div class="metric"><small>COMPASS HEADING</small><strong id="heading">—</strong><span class="unit">°</span></div>
+      <div class="metric"><small>DEVICE TILT</small><strong id="tilt">—</strong><span class="unit">°</span></div>
+    </div>
+    <div class="controls"><button class="primary" id="sensorStart">Enable sensors</button><button id="sensorStop" disabled>Stop sensors</button></div>
+    <div class="statusline" id="sensorMsg">Some browsers require a button press to grant sensor access.</div>
+  </section>
+  <section class="panel">
+    <div class="panelhead"><h3>05 / INVESTIGATION LOG</h3><span class="live">LOCAL NOTES</span></div>
+    <p class="note">Record what happened, when it happened, and what else was going on. Notes are stored locally in this browser.</p>
+    <div class="modulebox">
+      <label for="logTitle">SESSION / EVENT TITLE</label><input id="logTitle" maxlength="80" placeholder="e.g. Night baseline — lounge">
+      <label for="logNote">OBSERVATION</label><textarea id="logNote" maxlength="1500" placeholder="Describe exactly what you noticed. Separate observation from interpretation."></textarea>
+      <div class="controls"><button class="primary" id="saveLog">Save observation</button><button id="exportLogs">Export log (.json)</button></div>
+      <div class="statusline" id="logMsg"></div>
+    </div>
+    <div class="modulebox"><div class="panelhead"><b>OBSERVATION HISTORY</b><button id="refreshLogs">Refresh</button></div><div id="logs"><p class="note">No observations yet.</p></div></div>
+  </section>
+  <section class="panel">
+    <div class="panelhead"><h3>06 / AUDIO PLAYBACK LAB</h3><span class="live">NON-DESTRUCTIVE</span></div>
+    <p class="note">Load a saved/exported audio file to replay it with experimental filters and speed changes. The source file is never modified.</p>
+    <div class="modulebox">
+      <label for="audioFile">CHOOSE AUDIO FILE</label><input id="audioFile" type="file" accept="audio/*">
+      <audio id="labAudio" controls style="width:100%;margin-top:12px"></audio>
+      <label for="playRate">PLAYBACK SPEED: <span id="rateLabel">1.00×</span></label><input id="playRate" type="range" min="0.5" max="2" step="0.05" value="1">
+      <label for="filterType">EXPERIMENTAL FILTER</label><select id="filterType"><option value="none">No filter</option><option value="lowpass">Low-pass (reduce high frequencies)</option><option value="highpass">High-pass (reduce low frequencies)</option><option value="bandpass">Band-pass (isolate a range)</option><option value="notch">Notch (narrow band reduction)</option></select>
+      <label for="filterFreq">FILTER CENTRE / CUTOFF: <span id="filterLabel">1000 Hz</span></label><input id="filterFreq" type="range" min="50" max="10000" step="10" value="1000">
+      <div class="controls"><button id="applyFilter">Apply to playback</button><button id="resetFilter">Reset playback</button></div>
+      <div class="statusline" id="playMsg">Choose an audio file to begin.</div>
+    </div>
+  </section>
+  <section class="panel"><div class="panelhead"><h3>07 / INSTRUMENT DECK</h3><span class="live">ROADMAP</span></div><div class="grid">
     <div class="tile"><b>◉ EVP Recorder</b><span>Local audio capture · planned</span></div><div class="tile"><b>▥ Spectrogram</b><span>Time-frequency analysis · planned</span></div><div class="tile"><b>⌁ Sensor Lab</b><span>Motion & compass · planned</span></div><div class="tile"><b>◌ Investigation Log</b><span>Sessions & observations · planned</span></div><div class="tile"><b>⌕ Signal Review</b><span>Filters & playback · planned</span></div><div class="tile"><b>◇ Camera Tools</b><span>Low-light experiments · planned</span></div>
   </div></section>
   <footer>PHANTOM IS AN EXPERIMENTAL MEASUREMENT TOOL · RESULTS REQUIRE INDEPENDENT VERIFICATION</footer>
@@ -71,6 +125,71 @@
    }catch(e){status('STANDBY');$('start').disabled=false;$('hint').textContent=e.name==='NotAllowedError'?'Microphone permission was denied. Allow microphone access in your browser settings and try again.':'Microphone unavailable: '+e.message}
  }
  function stop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(audio)audio.close();stream=audio=analyser=source=null;$('start').disabled=false;$('stop').disabled=true;$('freq').textContent=$('level').textContent=$('rate').textContent='—';ctx.clearRect(0,0,canvas.width,canvas.height);specCtx.clearRect(0,0,spec.width,spec.height);status('STANDBY')}
+
+ // Shared local database for recordings and investigation notes.
+ const dbPromise = new Promise((resolve,reject)=>{
+   if(!('indexedDB' in window)){reject(new Error('IndexedDB is unavailable in this browser'));return}
+   const req=indexedDB.open('phantom-local-v1',1);
+   req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('recordings'))db.createObjectStore('recordings',{keyPath:'id',autoIncrement:true});if(!db.objectStoreNames.contains('logs'))db.createObjectStore('logs',{keyPath:'id',autoIncrement:true})};
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+ async function dbAction(store,mode,action){const db=await dbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction(store,mode);const req=action(tx.objectStore(store));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+ const fmtTime=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+ // EVP recorder
+ let mediaRecorder=null,recStream=null,recChunks=[],recStarted=0,recTicker=0;
+ async function refreshRecordings(){
+   try{const items=await dbAction('recordings','readonly',s=>s.getAll());$('recCount').textContent=items.length;const host=$('recordings');host.replaceChildren();
+     if(!items.length){host.innerHTML='<p class="note">No recordings saved yet.</p>';return}
+     items.sort((a,b)=>b.created-a.created);
+     for(const item of items){const wrap=document.createElement('div');wrap.className='record';const date=new Date(item.created).toLocaleString();const audioUrl=URL.createObjectURL(item.blob);
+       const title=document.createElement('b');title.textContent=item.name||'EVP sample';const meta=document.createElement('small');meta.textContent=date+' · '+Math.round(item.blob.size/1024)+' KB';
+       const player=document.createElement('audio');player.controls=true;player.src=audioUrl;
+       const actions=document.createElement('div');actions.className='rowtools';const dl=document.createElement('button');dl.textContent='Export audio';dl.onclick=()=>{const a=document.createElement('a');a.href=audioUrl;a.download='phantom-evp-'+item.id+'.webm';a.click()};
+       const del=document.createElement('button');del.textContent='Delete';del.onclick=async()=>{if(confirm('Delete this local recording? This cannot be undone.')){await dbAction('recordings','readwrite',s=>s.delete(item.id));URL.revokeObjectURL(audioUrl);refreshRecordings()}};
+       actions.append(dl,del);wrap.append(title,document.createElement('br'),meta,player,actions);host.append(wrap);
+     }
+   }catch(e){$('recMsg').textContent='Local recording storage unavailable: '+e.message}
+ }
+ $('recStart').addEventListener('click',async()=>{
+   try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Audio recording is not supported by this browser.');
+     recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+     const options=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?{mimeType:'audio/webm;codecs=opus'}:{};
+     mediaRecorder=new MediaRecorder(recStream,options);recChunks=[];mediaRecorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+     mediaRecorder.onstop=async()=>{try{const blob=new Blob(recChunks,{type:mediaRecorder.mimeType||'audio/webm'});if(blob.size){await dbAction('recordings','readwrite',s=>s.add({name:'EVP sample',created:Date.now(),blob}));$('recMsg').textContent='Recording saved locally. Export it if you want a separate backup.';await refreshRecordings()}else $('recMsg').textContent='No audio data was captured.'}catch(e){$('recMsg').textContent='Could not save recording: '+e.message}finally{if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;mediaRecorder=null;recChunks=[]}};
+     mediaRecorder.start(250);recStarted=Date.now();$('recStart').disabled=true;$('recStop').disabled=false;$('recState').textContent='RECORDING';$('recMsg').textContent='Microphone is recording locally. Press Stop & save when finished.';
+     recTicker=setInterval(()=>$('recTime').textContent=fmtTime(Date.now()-recStarted),250);
+   }catch(e){$('recMsg').textContent=e.message||'Could not start recording.';$('recStart').disabled=false}
+ });
+ $('recStop').addEventListener('click',()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.stop();clearInterval(recTicker);$('recTime').textContent=fmtTime(Date.now()-recStarted);$('recStart').disabled=false;$('recStop').disabled=true;$('recState').textContent='SAVING'}});
+ $('refreshRecs').addEventListener('click',refreshRecordings);refreshRecordings();
+ // Motion and orientation sensors
+ let sensorsOn=false;
+ function motionHandler(e){const a=e.accelerationIncludingGravity||e.acceleration;if(a){$('accX').textContent=a.x==null?'—':a.x.toFixed(2);$('accY').textContent=a.y==null?'—':a.y.toFixed(2);$('accZ').textContent=a.z==null?'—':a.z.toFixed(2)}
+   const r=e.rotationRate;if(r){const vals=[r.alpha,r.beta,r.gamma].filter(v=>v!=null);$('rotation').textContent=vals.length?Math.sqrt(vals.reduce((n,v)=>n+v*v,0)).toFixed(1):'—'}}
+ function orientationHandler(e){const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?(360-e.alpha)%360:null);$('heading').textContent=h==null?'—':Math.round(h);$('tilt').textContent=e.beta==null?'—':Math.round(e.beta)}
+ $('sensorStart').addEventListener('click',async()=>{try{
+   if(typeof DeviceMotionEvent==='undefined'&&typeof DeviceOrientationEvent==='undefined')throw new Error('This browser does not expose motion/orientation sensors.');
+   for(const T of [window.DeviceMotionEvent,window.DeviceOrientationEvent])if(T&&typeof T.requestPermission==='function'){const p=await T.requestPermission();if(p!=='granted')throw new Error('Sensor permission was not granted.')}
+   window.addEventListener('devicemotion',motionHandler);window.addEventListener('deviceorientation',orientationHandler);sensorsOn=true;$('sensorStart').disabled=true;$('sensorStop').disabled=false;$('sensorState').textContent='ACTIVE';$('sensorMsg').textContent='Sensors active. Move the phone gently to observe changes; keep it still for a baseline.';
+ }catch(e){$('sensorMsg').textContent=e.message||'Sensor access failed.'}});
+ $('sensorStop').addEventListener('click',()=>{window.removeEventListener('devicemotion',motionHandler);window.removeEventListener('deviceorientation',orientationHandler);sensorsOn=false;$('sensorStart').disabled=false;$('sensorStop').disabled=true;$('sensorState').textContent='STANDBY';$('sensorMsg').textContent='Sensor readings stopped.'});
+ // Investigation log
+ async function refreshLogs(){try{const items=await dbAction('logs','readonly',s=>s.getAll());items.sort((a,b)=>b.created-a.created);const host=$('logs');host.replaceChildren();if(!items.length){host.innerHTML='<p class="note">No observations yet.</p>';return}
+   for(const item of items){const wrap=document.createElement('div');wrap.className='record';const title=document.createElement('b');title.textContent=item.title;const meta=document.createElement('small');meta.textContent=new Date(item.created).toLocaleString();const body=document.createElement('p');body.textContent=item.note;body.style.whiteSpace='pre-wrap';const del=document.createElement('button');del.textContent='Delete';del.onclick=async()=>{if(confirm('Delete this observation?')){await dbAction('logs','readwrite',s=>s.delete(item.id));refreshLogs()}};wrap.append(title,document.createElement('br'),meta,body,del);host.append(wrap)}
+ }catch(e){$('logMsg').textContent='Log storage unavailable: '+e.message}}
+ $('saveLog').addEventListener('click',async()=>{const title=$('logTitle').value.trim()||'Untitled observation',note=$('logNote').value.trim();if(!note){$('logMsg').textContent='Add an observation before saving.';return}try{await dbAction('logs','readwrite',s=>s.add({title,note,created:Date.now()}));$('logNote').value='';$('logMsg').textContent='Observation saved locally.';refreshLogs()}catch(e){$('logMsg').textContent='Could not save: '+e.message}});
+ $('refreshLogs').addEventListener('click',refreshLogs);refreshLogs();
+ $('exportLogs').addEventListener('click',async()=>{try{const data=await dbAction('logs','readonly',s=>s.getAll());const blob=new Blob([JSON.stringify(data.map(x=>({...x,createdISO:new Date(x.created).toISOString()})),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='phantom-investigation-log.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('logMsg').textContent='Log export prepared.'}catch(e){$('logMsg').textContent='Export failed: '+e.message}});
+ // Playback and non-destructive filter chain
+ const labAudio=$('labAudio');let fileUrl=null,playCtx=null,mediaSource=null,filterNode=null,filterConnected=false;
+ $('audioFile').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=URL.createObjectURL(file);labAudio.src=fileUrl;$('playMsg').textContent='Loaded '+file.name+'. Playback filters are temporary and do not alter the source file.';filterConnected=false;});
+ $('playRate').addEventListener('input',e=>{labAudio.playbackRate=Number(e.target.value);$('rateLabel').textContent=Number(e.target.value).toFixed(2)+'×'});
+ $('filterFreq').addEventListener('input',e=>$('filterLabel').textContent=Number(e.target.value).toLocaleString()+' Hz');
+ function setupFilter(){if(!labAudio.src)throw new Error('Choose an audio file first.');if(!playCtx){playCtx=new (window.AudioContext||window.webkitAudioContext)();mediaSource=playCtx.createMediaElementSource(labAudio);filterNode=playCtx.createBiquadFilter();mediaSource.connect(filterNode);filterNode.connect(playCtx.destination);filterConnected=true}filterNode.type=$('filterType').value==='none'?'allpass':$('filterType').value;filterNode.frequency.value=Number($('filterFreq').value);filterNode.Q.value= $('filterType').value==='notch'?12:0.8;if(playCtx.state==='suspended')playCtx.resume()}
+ $('applyFilter').addEventListener('click',()=>{try{setupFilter();$('playMsg').textContent=$('filterType').value==='none'?'No filter selected; playback is effectively unchanged.':'Playback filter active: '+$('filterType').value+'. Try different settings and compare with the original.'}catch(e){$('playMsg').textContent=e.message}});
+ $('resetFilter').addEventListener('click',()=>{labAudio.playbackRate=1;$('playRate').value=1;$('rateLabel').textContent='1.00×';$('filterType').value='none';if(filterNode){filterNode.type='allpass';filterNode.frequency.value=1000} $('playMsg').textContent='Playback settings reset. Original audio remains unchanged.'});
+ labAudio.addEventListener('play',()=>{if(playCtx&&playCtx.state==='suspended')playCtx.resume()});
+
  $('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
  if(!navigator.mediaDevices?.getUserMedia){$('start').disabled=true;$('hint').textContent='Microphone access requires a supported browser and a secure HTTPS connection.'}
 })();
