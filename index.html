@@ -179,7 +179,7 @@ $('emfCal').addEventListener('click',()=>{if(emfValues.length<5){$('emfMsg').tex
      mediaRecorder.onstop=async()=>{try{const blob=new Blob(recChunks,{type:mediaRecorder.mimeType||'audio/webm'});if(blob.size){await dbAction('recordings','readwrite',s=>s.add({name:'EVP sample',created:Date.now(),blob}));$('recMsg').textContent='Recording saved locally. Export it if you want a separate backup.';await refreshRecordings()}else $('recMsg').textContent='No audio data was captured.'}catch(e){$('recMsg').textContent='Could not save recording: '+e.message}finally{if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;mediaRecorder=null;recChunks=[]}};
      mediaRecorder.start(250);recStarted=Date.now();$('recStart').disabled=true;$('recStop').disabled=false;$('recState').textContent='RECORDING';$('recMsg').textContent='Microphone is recording locally. Press Stop & save when finished.';
      recTicker=setInterval(()=>$('recTime').textContent=fmtTime(Date.now()-recStarted),250);
-   }catch(e){$('recMsg').textContent=e.message||'Could not start recording.';$('recStart').disabled=false}
+   }catch(e){if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;$('recMsg').textContent=(e.name?e.name+': ':'')+(e.message||'Could not start recording.');$('recStart').disabled=false;$('recStop').disabled=true;$('recState').textContent='READY'}
  });
  $('recStop').addEventListener('click',()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.stop();clearInterval(recTicker);$('recTime').textContent=fmtTime(Date.now()-recStarted);$('recStart').disabled=false;$('recStop').disabled=true;$('recState').textContent='SAVING'}});
  $('refreshRecs').addEventListener('click',refreshRecordings);refreshRecordings();
@@ -213,6 +213,7 @@ $('emfCal').addEventListener('click',()=>{if(emfValues.length<5){$('emfMsg').tex
 
  $('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
  if(!navigator.mediaDevices?.getUserMedia){$('start').disabled=true;$('hint').textContent='Microphone access requires a supported browser and a secure HTTPS connection.'}
+ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('PHANTOM offline install unavailable:',e)))}
 })();
 </script>
 </body>
